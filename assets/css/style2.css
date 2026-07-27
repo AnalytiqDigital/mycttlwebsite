@@ -1,0 +1,628 @@
+/* Custom Variable Framework Matrix Definitions */
+:root {
+    --plum: #7b007b;
+    --magenta: #d81b7a;
+    --dark: #230023;
+    --light: #fcf8fc;
+    --gray: #6e5a6e;
+    --whatsapp-color: #25d366;
+    --dark-surface: #150018;
+    --light-surface: #fdfafc;
+    --text-muted: #8e7a91;
+    --transition-smooth: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    --glow-plum: rgba(123, 0, 123, 0.25);
+    --glow-magenta: rgba(216, 27, 122, 0.3);
+}
+
+body {
+    background-color: var(--light-surface);
+    color: var(--dark);
+    line-height: 1.6;
+}
+
+h1, h2, h3, h4, .serif {
+    font-family: 'Playfair Display', serif;
+    letter-spacing: 0.5px;
+}
+
+.text-magenta {
+    color: var(--magenta) !important;
+}
+
+.bg-luxury-dark { background-color: var(--dark-surface); }
+.bg-luxury-purple { background-color: var(--dark); }
+
+/* Navigation & Corrected Mega Menu Layout Matrix */
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1050; /* Safely anchors navbar over content layers */
+    background: rgba(35, 0, 35, 0.96) !important;
+    backdrop-filter: blur(15px);
+    border-bottom: 1px solid rgba(216, 27, 122, 0.2);
+    padding: 15px 0;
+    transition: var(--transition-smooth);
+}
+
+.logo-tag {
+    font-size: 10px;
+    color: var(--magenta);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-top: 4px;
+    display: block;
+}
+
+.nav-link {
+    color: #fdfafc !important;
+    font-weight: 500;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 10px 15px !important;
+    transition: var(--transition-smooth);
+}
+
+.nav-link:hover, .nav-link.active {
+    color: var(--magenta) !important;
+}
+
+/* Structural Desktop Hover Interactions + Mobile Click Fallback Architecture */
+@media (min-width: 992px) {
+    .mega-menu { position: static; }
+    
+    .mega-menu:hover .mega-menu-content { 
+        display: block !important;
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .mega-menu-content {
+        width: 100vw;
+        left: 0; right: 0; top: 100%;
+        background: var(--dark) !important;
+        border-top: 2px solid var(--magenta) !important;
+        border-bottom: 2px solid var(--magenta) !important;
+        box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+        position: absolute;
+        z-index: 1000;
+        padding: 30px;
+        display: block;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(10px);
+        transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .mega-menu-content {
+        background: rgba(35, 0, 35, 0.2) !important;
+        padding: 15px !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+}
+
+.mega-links a {
+    display: block;
+    color: #d2bcd2;
+    text-decoration: none;
+    padding: 6px 0;
+    font-size: 14px;
+    transition: var(--transition-smooth);
+}
+
+.mega-links a:hover {
+    color: var(--magenta);
+    padding-left: 8px;
+}
+
+/* Premium Buttons */
+.btn-premium {
+    background: linear-gradient(135deg, var(--plum), var(--magenta));
+    color: white !important;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-size: 12px;
+    border: none;
+    padding: 14px 30px;
+    border-radius: 30px;
+    position: relative;
+    z-index: 1;
+    transition: var(--transition-smooth);
+    box-shadow: 0 4px 15px var(--glow-magenta);
+}
+
+.btn-premium:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(216, 27, 122, 0.5);
+}
+
+/* Swiper Hero Layout Configuration */
+.hero-swiper {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100vh;
+    padding-top: 80px; /* Shifts your text down below the fixed header layout on desktops */
+    box-sizing: border-box;
+}
+
+.hero-swiper .swiper-wrapper {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch;
+}
+
+.hero-swiper .swiper-slide {
+    flex-shrink: 0 !important;
+    width: 100% !important;
+    height: 100%;
+    position: relative;
+    opacity: 0; /* Hides inactive slides until Swiper initializes */
+    transition: opacity 0.3s ease;
+}
+
+.hero-swiper .swiper-slide-active,
+.hero-swiper .swiper-slide-next,
+.hero-swiper .swiper-slide-prev {
+    opacity: 1;
+}
+
+.swiper-slide-hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    color: white;
+    background-image: none !important; /* Discard old background logic */
+}
+
+.swiper-slide-hero::before {
+    content: '';
+    position: absolute;
+    top:0; left:0; width:100%; height:100%;
+    background: linear-gradient(90deg, rgba(35,0,35,0.9) 0%, rgba(35,0,35,0.4) 100%);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 10;
+    max-width: 800px;
+}
+
+/* Metrics Performance Bars CSS elements */
+.metrics-bar {
+    background: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(123,0,123,0.04);
+    border-left: 5px solid var(--plum);
+    transition: var(--transition-smooth);
+}
+
+.metrics-bar:hover {
+    box-shadow: 0 15px 40px var(--glow-plum);
+    transform: translateY(-2px);
+}
+
+.metric-item { margin-bottom: 20px; }
+.metric-title { font-weight: 600; margin-bottom: 5px; font-size: 14px; color: var(--dark); }
+.metric-line { width: 100%; height: 6px; background: #ede4ed; border-radius: 3px; overflow: hidden; }
+.metric-fill { height: 100%; background: linear-gradient(90deg, var(--plum), var(--magenta)); width: 0%; transition: width 1.5s ease-in-out; }
+
+/* Structural Cards Matrix layout configurations */
+.service-card {
+    background: white;
+    padding: 40px 30px;
+    border-radius: 6px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.02);
+    transition: var(--transition-smooth);
+    border: 1px solid #f3edf3;
+    text-align: center;
+    height: 100%;
+}
+
+.service-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--magenta);
+    box-shadow: 0 10px 35px var(--glow-magenta), 0 2px 10px var(--glow-plum);
+}
+
+.service-icon {
+    font-size: 40px;
+    color: var(--magenta);
+    margin-bottom: 20px;
+    transition: var(--transition-smooth);
+}
+
+.service-card:hover .service-icon {
+    transform: scale(1.1);
+    text-shadow: 0 0 15px var(--magenta);
+}
+
+/* Infinite Logo CSS Marquee */
+.marquee-section {
+    background: white;
+    padding: 40px 0;
+    max-width: 100%;
+    border-top: 1px solid #f0e6f0;
+    border-bottom: 1px solid #f0e6f0;
+    overflow: hidden;
+    position: relative;
+}
+
+.marquee-container { display: flex; width: max-content; }
+.marquee-track {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 60px;
+    padding-right: 60px;
+    animation: marqueeScroll 25s linear infinite;
+}
+
+.marquee-track:hover { animation-play-state: paused; }
+
+.client-logo-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 1px;
+    color: #b0a2b0;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: var(--transition-smooth);
+}
+
+.client-logo-item i { font-size: 28px; color: #c8bcc8; transition: var(--transition-smooth); }
+.client-logo-item:hover { color: var(--plum); text-shadow: 0 0 10px var(--glow-plum); }
+.client-logo-item:hover i { color: var(--magenta); filter: drop-shadow(0 0 8px var(--magenta)); }
+
+@keyframes marqueeScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+/* Product Cards */
+.filter-btn {
+    background: transparent;
+    border: 1px solid rgba(21, 0, 24, 0.1);
+    color: var(--dark);
+    padding: 8px 24px;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin: 5px;
+    border-radius: 30px;
+    transition: var(--transition-smooth);
+}
+
+.filter-btn.active, .filter-btn:hover {
+    background: var(--magenta);
+    color: #fff;
+    border-color: var(--magenta);
+}
+
+.product-card {
+    background: white;
+    border: 1px solid rgba(21, 0, 24, 0.05);
+    transition: var(--transition-smooth);
+    overflow: hidden;
+    height: 100%;
+    position: relative;
+}
+
+.product-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 12px 40px var(--glow-plum), 0 2px 15px rgba(123, 0, 123, 0.15);
+    border-color: var(--magenta);
+}
+
+.product-img-mock {
+    height: 260px;
+    background: #eae1ea;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--plum);
+    font-size: 50px;
+    position: relative;
+    transition: var(--transition-smooth);
+}
+
+.product-card:hover .product-img-mock {
+    background: #e2d3e2;
+    color: var(--magenta);
+}
+
+.product-badge {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: var(--magenta);
+    color: white;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 20px;
+    text-transform: uppercase;
+    box-shadow: 0 2px 10px rgba(216, 27, 122, 0.4);
+    z-index: 2;
+}
+
+.product-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 260px;
+    background: rgba(35, 0, 35, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: var(--transition-smooth);
+    z-index: 3;
+}
+
+.product-card:hover .product-overlay { opacity: 1; }
+
+/* Executive Management Section Styling */
+.management-section {
+    background: white;
+    padding: 60px 40px;
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(123,0,123,0.02);
+    border: 1px solid #f3edf3;
+    transition: var(--transition-smooth);
+}
+
+.management-section:hover {
+    border-color: var(--magenta);
+    box-shadow: 0 15px 45px var(--glow-magenta);
+}
+
+.management-img-holder {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(123,0,123,0.2);
+    margin: 0 auto;
+    border: 3px solid var(--magenta);
+}
+
+.management-img-holder img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.executive-connect-tray {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 15px;
+}
+
+.exec-btn {
+    width: 38px;
+    height: 38px;
+    background: #f3edf3;
+    color: var(--plum);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 16px;
+    transition: var(--transition-smooth);
+    border: 1px solid #e6dae6;
+}
+
+.exec-btn.ln:hover { background: #0077b5; color: white; border-color: #0077b5; box-shadow: 0 0 15px rgba(0,119,181,0.5); }
+.exec-btn.tw:hover { background: #000000; color: white; border-color: #000000; box-shadow: 0 0 15px rgba(0,0,0,0.4); }
+.exec-btn.em:hover { background: var(--magenta); color: white; border-color: var(--magenta); box-shadow: 0 0 15px var(--glow-magenta); }
+
+.profile-role {
+    font-weight: 600;
+    color: var(--magenta);
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+/* System Blog Grid Section */
+.blog-card {
+    background: white;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.02);
+    border: 1px solid #f3edf3;
+    transition: var(--transition-smooth);
+    height: 100%;
+}
+
+.blog-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--magenta);
+    box-shadow: 0 12px 35px var(--glow-magenta);
+}
+
+.blog-preview-img {
+    height: 200px;
+    background: var(--plum);
+    opacity: 0.85;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 40px;
+    transition: var(--transition-smooth);
+}
+
+.blog-card:hover .blog-preview-img { background: var(--magenta); opacity: 1; }
+.blog-meta { font-size: 12px; color: var(--magenta); margin-bottom: 10px; font-weight: 600; text-transform: uppercase; }
+
+/* Form Sections styling configurations */
+.interactive-form-section {
+    background: linear-gradient(135deg, #230023 0%, #4a004a 100%);
+    color: white;
+    padding: 60px 40px;
+    border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(35,0,35,0.4);
+    border: 1px solid rgba(216, 27, 122, 0.2);
+}
+
+.info-contact-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.info-contact-row i {
+    font-size: 20px;
+    color: var(--magenta);
+    width: 40px;
+    height: 40px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.order-form-box { background: white; padding: 40px; border-radius: 8px; color: var(--dark); transition: var(--transition-smooth); }
+.order-form-box:hover { box-shadow: 0 0 40px rgba(216, 27, 122, 0.25); }
+
+/* Communication Nodes WhatsApp Float Bubble */
+.whatsapp-pulse-btn {
+    position: fixed;
+    bottom: 40px;
+    right: 40px;
+    background-color: var(--whatsapp-color);
+    color: white;
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    z-index: 9999;
+    box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
+    text-decoration: none;
+    transition: var(--transition-smooth);
+    animation: whatsappPulse 2s infinite;
+}
+
+.whatsapp-pulse-btn:hover { transform: scale(1.1) rotate(10deg); color: white; }
+
+@keyframes whatsappPulse {
+    0% { box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4), 0 0 0 0 rgba(37, 211, 102, 0.4); }
+    70% { box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4), 0 0 0 15px rgba(37, 211, 102, 0); }
+    100% { box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4), 0 0 0 0 rgba(37, 211, 102, 0); }
+}
+
+#brandLogo {
+    width: 150px;
+    height: auto;
+    transition: var(--transition-smooth);
+}
+
+/* Custom properties for the updated slider layout */
+.min-vh-75 {
+    min-height: 75vh;
+}
+
+@media (min-width: 992px) {
+    .min-vh-75 {
+        min-height: 85vh; /* Gives plenty of breathing room for desktop banners */
+    }
+    
+    /* Forces Swiper slide to allow items to comfortably use full screen height layout */
+    .hero-swiper .swiper-slide {
+        display: flex;
+        align-items: center;
+        height: 100%;
+    }
+}
+
+/* Luxury Dynamic Gradient Text Hook */
+.text-gradient-premium {
+    background: linear-gradient(45deg, #d81b7a, #ff60b5, #ffd700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+}
+
+/* Enhances banner visual impact while safeguarding responsiveness */
+.hero-display-img {
+    width: 100%;
+    max-height: 420px;
+    object-fit: contain;
+    border: 1px solid rgba(216, 27, 122, 0.15); /* Soft ambient premium borders */
+    background: rgba(255, 255, 255, 0.01);
+    transition: var(--transition-smooth);
+}
+
+@media (min-width: 1200px) {
+    .hero-display-img {
+        max-height: 560px; /* Scaling up display footprint safely for extra large displays */
+    }
+}
+
+/* Subtle underlying luxury backglow effect for your custom items */
+.hero-image-wrapper::before {
+    content: '';
+    position: absolute;
+    width: 80%;
+    height: 80%;
+    top: 10%;
+    left: 10%;
+    background: radial-gradient(circle, rgba(216, 27, 122, 0.22) 0%, rgba(11, 7, 30, 0) 75%);
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Custom ambient box shadow glow definition */
+.custom-glow-card {
+    box-shadow: 0 10px 40px rgba(123, 0, 123, 0.04), 0 0 25px rgba(216, 27, 122, 0.08) !important;
+    transition: all 0.4s ease-in-out;
+}
+
+.custom-glow-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 45px rgba(123, 0, 123, 0.06), 0 0 35px rgba(216, 27, 122, 0.15) !important;
+    border-color: rgba(216, 27, 122, 0.25) !important;
+}
+
+/* Responsive Overrides Matrix */
+@media (max-width: 991.98px) {
+    #about .row.align-items-stretch {
+        height: auto !important;
+    }
+    .about-text-content {
+        padding-right: 0 !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .hero-swiper {
+        height: auto;
+        min-height: 100vh;
+        padding-top: 70px; /* Safe clearing parameters for smaller mobile screens */
+    }
+    .hero-display-img {
+        max-height: 300px;
+        margin-top: 15px;
+    }
+}

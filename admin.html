@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MYCTTL Admin Backend</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --magenta: #d81b7a; --dark: #0b071e; }
+        body { font-family: 'Montserrat', sans-serif; background: #f8f9fa; }
+        .sidebar { min-height: 100vh; background: var(--dark); color: #fff; }
+        .sidebar a { color: rgba(255,255,255,0.8); text-decoration: none; display: block; padding: 12px 20px; cursor: pointer; }
+        .sidebar a:hover, .sidebar a.active { background: var(--magenta); color: #fff; }
+        .btn-premium { background: var(--magenta); color: #fff; border: none; }
+        .btn-premium:hover { background: #b01565; color: #fff; }
+        #loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0b071e, #3a0a2e); }
+        .team-thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 50%; }
+    </style>
+</head>
+<body>
+    <div id="loginScreen">
+        <div class="card shadow p-4" style="width: 380px; border-radius: 12px;">
+            <h4 class="text-center mb-3" style="color: var(--magenta);">MYCTTL Admin</h4>
+            <p class="text-muted small text-center">Connected to MySQL Backend</p>
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" id="adminUser" class="form-control" value="admin">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" id="adminPass" class="form-control" value="mycttl2026">
+            </div>
+            <div id="loginError" class="alert alert-danger d-none py-2"></div>
+            <button class="btn btn-premium w-100" onclick="doLogin()">Login</button>
+            <p class="small text-muted mt-3 mb-0 text-center">Default: admin / mycttl2026</p>
+        </div>
+    </div>
+
+    <div id="adminApp" class="d-none">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-3 col-lg-2 sidebar p-0">
+                    <div class="p-3 border-bottom border-secondary">
+                        <h5 class="mb-0" style="color: var(--magenta);">MYCTTL Admin</h5>
+                        <small class="text-white-50">MySQL Connected</small>
+                    </div>
+                    <nav class="mt-2">
+                        <a class="active" data-panel="team" onclick="showPanel('team', this)">Team Members</a>
+                        <a data-panel="gallery" onclick="showPanel('gallery', this)">Gallery</a>
+                        <a data-panel="blog" onclick="showPanel('blog', this)">Blog Posts</a>
+                        <a data-panel="settings" onclick="showPanel('settings', this)">Settings</a>
+                        <hr class="border-secondary">
+                        <a href="index.html" target="_blank">View Live Site</a>
+                        <a onclick="doLogout()">Logout</a>
+                    </nav>
+                </div>
+                <div class="col-md-9 col-lg-10 p-4">
+                    <div id="panel-team">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h3>Team Members</h3>
+                            <button class="btn btn-premium btn-sm" onclick="openTeamForm()">+ Add Member</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered bg-white align-middle">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th style="width:60px">Photo</th>
+                                        <th>Name</th>
+                                        <th>Role</th>
+                                        <th style="width:140px">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="teamTableBody">
+                                    <tr><td colspan="4" class="text-center text-muted">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="panel-gallery" class="d-none">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h3>Gallery</h3>
+                            <button class="btn btn-premium btn-sm" onclick="openGalleryForm()">+ Add Image</button>
+                        </div>
+                        <div id="galleryList" class="row g-3"></div>
+                    </div>
+
+                    <div id="panel-blog" class="d-none">
+                        <h3>Blog Posts</h3>
+                        <p class="text-muted">Blog CRUD can be extended the same way as Team. Tables already exist in the database.</p>
+                    </div>
+
+                    <div id="panel-settings" class="d-none">
+                        <h3>API Connection</h3>
+                        <div class="card p-3">
+                            <p><strong>API Base:</strong> <code id="apiBaseDisplay"></code></p>
+                            <p class="mb-0 text-muted small">Edit <code>api/config.php</code> with your MySQL host, database name, username and password.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="teamFormModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="teamFormTitle">Add Team Member</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="teamId">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" id="teamName" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Role / Title *</label>
+                            <input type="text" id="teamRole" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Short Bio</label>
+                            <textarea id="teamBio" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Full Bio (for popup)</label>
+                            <textarea id="teamFullBio" class="form-control" rows="4"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Image URL</label>
+                            <input type="text" id="teamImg" class="form-control" placeholder="assets/images/...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" id="teamEmail" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">LinkedIn URL</label>
+                            <input type="url" id="teamLinkedin" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Sort Order</label>
+                            <input type="number" id="teamSort" class="form-control" value="0">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-premium" onclick="saveTeam()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="galleryFormModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Gallery Image</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Image URL / Path *</label>
+                        <input type="text" id="galleryUrl" class="form-control" placeholder="assets/images/photo.jpg">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input type="text" id="galleryTitle" class="form-control">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-premium" onclick="saveGallery()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = 'api';
+        let authToken = localStorage.getItem('mycttl_token') || '';
+
+        function headers(auth = true) {
+            const h = { 'Content-Type': 'application/json' };
+            if (auth && authToken) h['Authorization'] = 'Bearer ' + authToken;
+            return h;
+        }
+
+        async function api(path, options = {}) {
+            const res = await fetch(API_BASE + '/' + path, options);
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Request failed');
+            return data;
+        }
+
+        async function doLogin() {
+            const username = document.getElementById('adminUser').value;
+            const password = document.getElementById('adminPass').value;
+            const errEl = document.getElementById('loginError');
+            errEl.classList.add('d-none');
+            try {
+                const data = await api('auth.php', {
+                    method: 'POST',
+                    headers: headers(false),
+                    body: JSON.stringify({ username, password })
+                });
+                authToken = data.token;
+                localStorage.setItem('mycttl_token', authToken);
+                document.getElementById('loginScreen').classList.add('d-none');
+                document.getElementById('adminApp').classList.remove('d-none');
+                document.getElementById('apiBaseDisplay').textContent = API_BASE;
+                loadTeam();
+                loadGallery();
+            } catch (e) {
+                errEl.textContent = e.message;
+                errEl.classList.remove('d-none');
+            }
+        }
+
+        function doLogout() {
+            authToken = '';
+            localStorage.removeItem('mycttl_token');
+            document.getElementById('adminApp').classList.add('d-none');
+            document.getElementById('loginScreen').classList.remove('d-none');
+        }
+
+        if (authToken) {
+            document.getElementById('loginScreen').classList.add('d-none');
+            document.getElementById('adminApp').classList.remove('d-none');
+            document.getElementById('apiBaseDisplay').textContent = API_BASE;
+            loadTeam();
+            loadGallery();
+        }
+
+        function showPanel(name, el) {
+            ['team','gallery','blog','settings'].forEach(p => {
+                document.getElementById('panel-' + p).classList.add('d-none');
+            });
+            document.getElementById('panel-' + name).classList.remove('d-none');
+            document.querySelectorAll('.sidebar a[data-panel]').forEach(a => a.classList.remove('active'));
+            if (el) el.classList.add('active');
+        }
+
+        async function loadTeam() {
+            try {
+                const data = await api('team.php');
+                const tbody = document.getElementById('teamTableBody');
+                if (!data.data || data.data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No team members yet</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = data.data.map(m => `
+                    <tr>
+                        <td><img src="${m.image_url || 'https://via.placeholder.com/40'}" class="team-thumb" onerror="this.src='https://via.placeholder.com/40'"></td>
+                        <td>${escapeHtml(m.name)}</td>
+                        <td>${escapeHtml(m.role)}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary me-1" onclick='editTeam(${JSON.stringify(m).replace(/'/g, "&#39;")})'>Edit</button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteTeam(${m.id})">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                document.getElementById('teamTableBody').innerHTML = `<tr><td colspan="4" class="text-danger">Error: ${e.message}. Check api/config.php credentials.</td></tr>`;
+            }
+        }
+
+        function openTeamForm(member = null) {
+            document.getElementById('teamId').value = member ? member.id : '';
+            document.getElementById('teamFormTitle').textContent = member ? 'Edit Team Member' : 'Add Team Member';
+            document.getElementById('teamName').value = member?.name || '';
+            document.getElementById('teamRole').value = member?.role || '';
+            document.getElementById('teamBio').value = member?.bio || '';
+            document.getElementById('teamFullBio').value = member?.full_bio || '';
+            document.getElementById('teamImg').value = member?.image_url || '';
+            document.getElementById('teamEmail').value = member?.email || '';
+            document.getElementById('teamLinkedin').value = member?.linkedin || '';
+            document.getElementById('teamSort').value = member?.sort_order || 0;
+            new bootstrap.Modal(document.getElementById('teamFormModal')).show();
+        }
+
+        function editTeam(member) { openTeamForm(member); }
+
+        async function saveTeam() {
+            const id = document.getElementById('teamId').value;
+            const payload = {
+                name: document.getElementById('teamName').value,
+                role: document.getElementById('teamRole').value,
+                bio: document.getElementById('teamBio').value,
+                full_bio: document.getElementById('teamFullBio').value,
+                image_url: document.getElementById('teamImg').value,
+                email: document.getElementById('teamEmail').value,
+                linkedin: document.getElementById('teamLinkedin').value,
+                sort_order: parseInt(document.getElementById('teamSort').value) || 0
+            };
+            if (id) payload.id = parseInt(id);
+            try {
+                await api('team.php', {
+                    method: id ? 'PUT' : 'POST',
+                    headers: headers(),
+                    body: JSON.stringify(payload)
+                });
+                bootstrap.Modal.getInstance(document.getElementById('teamFormModal')).hide();
+                loadTeam();
+            } catch (e) {
+                alert('Error: ' + e.message);
+            }
+        }
+
+        async function deleteTeam(id) {
+            if (!confirm('Delete this team member?')) return;
+            try {
+                await api('team.php?id=' + id, { method: 'DELETE', headers: headers() });
+                loadTeam();
+            } catch (e) {
+                alert('Error: ' + e.message);
+            }
+        }
+
+        async function loadGallery() {
+            try {
+                const data = await api('gallery.php');
+                const el = document.getElementById('galleryList');
+                if (!data.data || data.data.length === 0) {
+                    el.innerHTML = '<p class="text-muted">No images yet</p>';
+                    return;
+                }
+                el.innerHTML = data.data.map(g => `
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <div class="card">
+                            <img src="${g.image_url}" class="card-img-top" style="height:130px;object-fit:cover;" onerror="this.src='https://via.placeholder.com/200x130?text=Image'">
+                            <div class="card-body p-2">
+                                <small class="d-block text-truncate mb-1">${escapeHtml(g.title || g.image_url)}</small>
+                                <button class="btn btn-sm btn-outline-danger w-100" onclick="deleteGallery(${g.id})">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                document.getElementById('galleryList').innerHTML = `<p class="text-danger">${e.message}</p>`;
+            }
+        }
+
+        function openGalleryForm() {
+            document.getElementById('galleryUrl').value = '';
+            document.getElementById('galleryTitle').value = '';
+            new bootstrap.Modal(document.getElementById('galleryFormModal')).show();
+        }
+
+        async function saveGallery() {
+            const payload = {
+                image_url: document.getElementById('galleryUrl').value,
+                title: document.getElementById('galleryTitle').value
+            };
+            if (!payload.image_url) return alert('Image URL is required');
+            try {
+                await api('gallery.php', {
+                    method: 'POST',
+                    headers: headers(),
+                    body: JSON.stringify(payload)
+                });
+                bootstrap.Modal.getInstance(document.getElementById('galleryFormModal')).hide();
+                loadGallery();
+            } catch (e) {
+                alert('Error: ' + e.message);
+            }
+        }
+
+        async function deleteGallery(id) {
+            if (!confirm('Remove this image?')) return;
+            try {
+                await api('gallery.php?id=' + id, { method: 'DELETE', headers: headers() });
+                loadGallery();
+            } catch (e) {
+                alert('Error: ' + e.message);
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+    </script>
+</body>
+</html>

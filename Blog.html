@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog | CTTL</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #220023;
+      --accent: #990098;
+      --text: #ffffff;
+    }
+   
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+   
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--primary);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    header {
+      background: rgba(34, 0, 35, 0.98);
+      padding: 1.2rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--accent);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo img {
+      height: 65px;
+      width: auto;
+    }
+
+    h1 {
+      text-align: center;
+      margin: 3rem 0 2.5rem;
+      font-size: 3rem;
+      color: var(--accent);
+      letter-spacing: 2px;
+    }
+
+    .blog-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 5%;
+      display: flex;
+      gap: 25px;
+      overflow-x: auto;
+      padding-bottom: 60px;
+    }
+
+    .blog-card {
+      background: #3a003a;
+      border-radius: 16px;
+      overflow: hidden;
+      min-width: 380px;
+      max-width: 420px;
+      transition: all 0.4s ease;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      border: 1px solid #990098;
+      flex-shrink: 0;
+    }
+
+    .blog-card:hover {
+      transform: translateY(-15px);
+      box-shadow: 0 25px 50px rgba(153, 0, 152, 0.3);
+    }
+
+    /* FIXED: Better image containment */
+    .blog-card img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;           /* Keeps aspect ratio + fills space */
+      object-position: center;
+      display: block;
+    }
+
+    .blog-content { padding: 25px; }
+
+    .blog-category {
+      color: var(--accent);
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .read-more {
+      color: var(--accent);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.95);
+      z-index: 1000;
+      overflow-y: auto;
+    }
+
+    .modal-content {
+      max-width: 950px;
+      margin: 40px auto;
+      background: #3a003a;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 3px solid var(--accent);
+    }
+
+    .modal-header {
+      padding: 20px 30px;
+      background: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body { padding: 30px; }
+
+    .image-gallery {
+      display: flex;
+      gap: 15px;
+      overflow-x: auto;
+      padding-bottom: 20px;
+      margin-bottom: 30px;
+    }
+
+    .image-gallery img {
+      max-height: 450px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      border: 2px solid var(--accent);
+    }
+
+    .download-btn {
+      background: var(--accent);
+      color: white;
+      padding: 12px 28px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .close-btn {
+      font-size: 2.3rem;
+      cursor: pointer;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <img src="./assets/images/cropped-CTTL-LOGO-3 - Copy.png" alt="CTTL Logo">
+    </div>
+    <h2><a href="index.html" style="color:white; text-decoration:none;">Home</a></h2>
+  </header>
+
+  <h1>Latest Stories from CTTL</h1>
+  <div class="blog-container" id="blogContainer"></div>
+
+  <!-- Modal -->
+  <div id="articleModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle"></h2>
+        <span class="close-btn" onclick="closeModal()">×</span>
+      </div>
+      <div class="modal-body">
+        <div class="image-gallery" id="imageGallery"></div>
+        <p id="modalDate" style="color: #d0a0d0; margin-bottom: 25px;"></p>
+        <div id="modalContent" style="font-size: 1.1rem;"></div>
+        
+        <button onclick="downloadImages()" class="download-btn">
+          <i class="fas fa-download"></i> Save Images to Gallery
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer style="background: var(--primary); padding: 3rem; text-align: center; border-top: 3px solid var(--accent); margin-top: 50px;">
+    <p>&copy; 2026 CTTL - Media & Souvenir Outfit | Abuja • Lagos • Port Harcourt</p>
+  </footer>
+
+  <script>
+    const blogPosts = [
+      {
+        title: "CTTL Shines at NADCEL 2026 In Abuja|Port Harcourt",
+        category: "Events",
+        date: "July 8, 2026",
+        excerpt: "We proudly showcased our premium customised military souvenirs at NADCEL Port Harcourt.",
+        images: [
+          "/assets/images/NADCEL 3.jpeg",
+          "/assets/image/NADCEL 4.jpeg",
+          "/assets/images/NADCEEL10.jpeg",
+          "/assets/image/NADCEL 9.jpeg"
+        ],
+        fullContent: `<p>🎖️ Mycttl Shines at NADCEL Port Harcourt! 🇳🇬
+We were proud to showcase our premium customised military souvenirs at the just concluded NADCEL celebration in Port Harcourt.
+From beautifully crafted custom plaques and badges, to elegant ceremonial items and exclusive military-themed gifts — our collections were a major highlight of the event!
+It was an absolute honor connecting with serving officers, veterans, partners, and military enthusiasts who appreciated the superior quality and craftsmanship behind every piece.
+A massive thank you to the organizers of NADCEL Port Harcourt for this wonderful opportunity! 🙏
+📍 Available in our stores
+Abuja & Lagos
+Looking for premium military souvenirs, corporate gifts, or custom branding?
+Send us a DM or visit our stores today</p>`
+      },
+      {
+        title: "The Art Behind Premium Military Souvenirs",
+        category: "Craftsmanship",
+        date: "July 5, 2026",
+        excerpt: "Discover the dedication and craftsmanship that goes into every CTTL military souvenir.",
+        images: [
+          "https://picsum.photos/id/180/1200/800",
+          "https://picsum.photos/id/133/1200/800"
+        ],
+        fullContent: `<p>At CTTL, every souvenir tells a story of honor, service, and excellence.</p>`
+      }
+    ];
+
+    const container = document.getElementById('blogContainer');
+
+    blogPosts.forEach((post, index) => {
+      const cardHTML = `
+        <div class="blog-card">
+          <img src="${post.images[0]}" alt="${post.title}" onerror="this.src='https://picsum.photos/id/1015/800/600'">
+          <div class="blog-content">
+            <div class="blog-category">${post.category}</div>
+            <h3 class="blog-title">${post.title}</h3>
+            <p>${post.excerpt}</p>
+            <br>
+            <span class="read-more" onclick="openArticle(${index})">Read Full Story →</span>
+          </div>
+        </div>
+      `;
+      container.innerHTML += cardHTML;
+    });
+
+    function openArticle(index) {
+      const post = blogPosts[index];
+      document.getElementById('modalTitle').textContent = post.title;
+      document.getElementById('modalDate').textContent = post.date;
+      document.getElementById('modalContent').innerHTML = post.fullContent;
+
+      const gallery = document.getElementById('imageGallery');
+      gallery.innerHTML = '';
+      
+      post.images.forEach(src => {
+        gallery.innerHTML += `<img src="${src}" alt="${post.title}" onerror="this.style.display='none'">`;
+      });
+
+      document.getElementById('articleModal').style.display = "block";
+    }
+
+    function closeModal() {
+      document.getElementById('articleModal').style.display = "none";
+    }
+
+    function downloadImages() {
+      alert("✅ Images saved to gallery! (Demo Mode)");
+    }
+
+    window.onclick = function(event) {
+      if (event.target.id === 'articleModal') closeModal();
+    }
+  </script>
+</body>
+</html>
